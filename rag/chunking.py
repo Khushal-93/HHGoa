@@ -341,13 +341,11 @@ def adaptive_token(
             continue
 
         current_sentences = []
-        current_tokens = 0
         chunk_index = 0
 
         def flush_current():
 
             nonlocal current_sentences
-            nonlocal current_tokens
             nonlocal chunk_index
 
             if not current_sentences:
@@ -389,8 +387,6 @@ def adaptive_token(
             chunk_index += 1
 
             current_sentences = []
-
-            current_tokens = 0
 
         for sentence in sentences:
 
@@ -453,18 +449,17 @@ def adaptive_token(
             # Adding this sentence would exceed the limit.
             # ------------------------------------------------
 
-            if (
-                current_tokens + sentence_tokens
-                > max_tokens
-            ):
-
-                flush_current()
-
-            current_sentences.append(
-                sentence
+            candidate_text = " ".join(
+                current_sentences + [sentence]
             )
 
-            current_tokens += sentence_tokens
+            if (
+                current_sentences
+                and count_tokens(candidate_text) > max_tokens
+            ):
+                flush_current()
+
+            current_sentences.append(sentence)
 
         # Flush final chunk.
         flush_current()
