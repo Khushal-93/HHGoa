@@ -197,6 +197,26 @@ def test_adaptive_token_respects_limit():
         assert count_tokens(chunk.text) <= 16
 
 
+def test_adaptive_token_checks_joined_chunk_token_count(monkeypatch):
+    import rag.chunking as chunking
+
+    def fake_count_tokens(text):
+        if text == "पहला वाक्य। दूसरा वाक्य।":
+            return 3
+        return 1
+
+    monkeypatch.setattr(chunking, "count_tokens", fake_count_tokens)
+
+    record = make_record(text="पहला वाक्य। दूसरा वाक्य।")
+    chunks = chunking.adaptive_token(record, max_tokens=2)
+
+    assert [chunk.text for chunk in chunks] == [
+        "पहला वाक्य।",
+        "दूसरा वाक्य।",
+    ]
+    assert all(chunk.metadata["actual_tokens"] <= 2 for chunk in chunks)
+
+
 def test_adaptive_token_preserves_metadata():
 
     record = make_record()
