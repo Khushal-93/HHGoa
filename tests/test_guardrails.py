@@ -72,3 +72,34 @@ def test_citation_validator():
     )
     assert len(citations) == 1
     assert citations[0].chunk_id == "c1"
+
+def test_citation_validator_deduplicates_repeated_source_ids():
+    retrieved = [
+        RetrievalResult(
+            chunk_id="c1",
+            text="Text 1",
+            score=0.9,
+            language="hin_Deva",
+            query_id=1,
+            passage_index=0,
+            is_selected=True,
+            strategy="passage_preserving",
+        ),
+        RetrievalResult(
+            chunk_id="c2",
+            text="Text 2",
+            score=0.8,
+            language="hin_Deva",
+            query_id=1,
+            passage_index=1,
+            is_selected=False,
+            strategy="passage_preserving",
+        ),
+    ]
+
+    citations = CitationValidator.validate_and_build(
+        returned_source_ids=["c1", "c1", "c2", "c1"],
+        retrieved_results=retrieved,
+    )
+
+    assert [citation.chunk_id for citation in citations] == ["c1", "c2"]

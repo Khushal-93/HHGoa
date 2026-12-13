@@ -57,8 +57,10 @@ class CitationValidator:
         citations: List[SourceCitation] = []
 
         if returned_source_ids:
+            seen_chunk_ids = set()
             for cid in returned_source_ids:
-                if cid in chunk_map:
+                if cid in chunk_map and cid not in seen_chunk_ids:
+                    seen_chunk_ids.add(cid)
                     res = chunk_map[cid]
                     citations.append(
                         SourceCitation(
